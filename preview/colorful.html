@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="colorful.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">🌳</span>
+      <h1>Our Family Tree</h1>
+    </div>
+    <div class="actions">
+      <input id="search" type="search" placeholder="Search a member…" autocomplete="off" />
+      <button id="addRootBtn" class="btn btn-primary">+ Add member</button>
+      <button id="resetBtn" class="btn btn-ghost" title="Restore the sample family">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="treeWrap" class="tree-wrap">
+      <div id="tree" class="tree"></div>
+    </div>
+    <p id="emptyState" class="empty-state" hidden>
+      No members yet. Click <strong>+ Add member</strong> to start your tree.
+    </p>
+  </main>
+
+  <div class="hint">Tip: click any card to edit. Changes are saved automatically in this browser.</div>
+
+  <!-- Edit / add dialog -->
+  <dialog id="editDialog" class="dialog">
+    <form id="editForm" method="dialog">
+      <h2 id="dialogTitle">Add member</h2>
+
+      <label>Name
+        <input name="name" required maxlength="60" placeholder="e.g. Ammi" />
+      </label>
+
+      <div class="row">
+        <label>Gender
+          <select name="gender">
+            <option value="m">Male</option>
+            <option value="f">Female</option>
+            <option value="x">Other</option>
+          </select>
+        </label>
+        <label>Born
+          <input name="born" maxlength="20" placeholder="e.g. 1972" />
+        </label>
+        <label>Died
+          <input name="died" maxlength="20" placeholder="optional" />
+        </label>
+      </div>
+
+      <label>Photo URL or emoji
+        <input name="photo" maxlength="300" placeholder="optional (e.g. 👵 or https://…)" />
+      </label>
+
+      <label>Note
+        <input name="note" maxlength="120" placeholder="optional" />
+      </label>
+
+      <label id="parentField">Child of
+        <select name="parent"></select>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" id="deleteBtn" class="btn btn-danger" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../data.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

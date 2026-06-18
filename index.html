@@ -16,8 +16,18 @@
     </div>
     <div class="actions">
       <input id="search" type="search" placeholder="Search a member…" autocomplete="off" />
+      <span class="count" id="memberCount" title="Total members">0</span>
       <button id="addRootBtn" class="btn btn-primary">+ Add member</button>
+      <div class="zoom">
+        <button id="zoomOutBtn" class="btn btn-ghost" title="Zoom out">−</button>
+        <button id="zoomResetBtn" class="btn btn-ghost" title="Reset zoom">100%</button>
+        <button id="zoomInBtn" class="btn btn-ghost" title="Zoom in">+</button>
+      </div>
+      <button id="exportBtn" class="btn btn-ghost" title="Download a backup (JSON)">Export</button>
+      <button id="importBtn" class="btn btn-ghost" title="Load from a backup file">Import</button>
+      <button id="printBtn" class="btn btn-ghost" title="Print or save as PDF">Print</button>
       <button id="resetBtn" class="btn btn-ghost" title="Restore the sample family">Reset</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden />
     </div>
   </header>
 
@@ -57,8 +67,17 @@
         </label>
       </div>
 
-      <label>Photo URL or emoji
-        <input name="photo" maxlength="300" placeholder="optional (e.g. 👵 or https://…)" />
+      <label>Photo
+        <input name="photo" maxlength="600000" placeholder="emoji, image URL, or upload below" />
+      </label>
+      <div class="photo-row">
+        <button type="button" id="uploadPhotoBtn" class="btn btn-ghost">Upload photo…</button>
+        <span id="photoPreview" class="photo-preview"></span>
+        <input id="photoFile" type="file" accept="image/*" hidden />
+      </div>
+
+      <label>Partner / spouse
+        <select name="spouse"></select>
       </label>
 
       <label>Note
