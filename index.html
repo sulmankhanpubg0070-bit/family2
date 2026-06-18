@@ -1,209 +1,665 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Family Shajra</title>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #2b2350;
+  --muted: #6b6391;
+  --line: #c9b8ff;
+  --accent: #7c3aed;
+  --shadow: 0 10px 24px rgba(80, 40, 160, 0.18);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Poppins", system-ui, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ffe5f1 0%, #e7e9ff 45%, #def7ff 100%);
+}
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 16px 24px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.6);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { font-size: 26px; }
+.brand h1 {
+  font-size: 22px; margin: 0; font-weight: 700;
+  background: linear-gradient(90deg, #ff5fa2, #7c3aed, #2bb7ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type="search"], input, select {
+  background: #fff; border: 1px solid var(--line); color: var(--ink);
+  padding: 9px 12px; border-radius: 12px; font-family: inherit; font-size: 14px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+input[type="search"] { min-width: 200px; }
+.btn { border: 0; border-radius: 999px; padding: 10px 18px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .05s, filter .15s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: linear-gradient(90deg, #ff5fa2, #7c3aed); color: #fff; }
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-ghost { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+.btn-danger { background: #fff; color: #e53e6b; border: 1px solid #ffb6cd; }
+main { padding: 30px 16px 60px; }
+.tree-wrap { overflow-x: auto; padding-bottom: 16px; }
+.tree { display: flex; justify-content: center; min-width: max-content; margin: 0 auto; }
+.tree ul { display: flex; justify-content: center; padding-top: 28px; position: relative; margin: 0; list-style: none; }
+.tree li { list-style: none; text-align: center; position: relative; padding: 28px 14px 0; }
+.tree li::before, .tree li::after { content: ""; position: absolute; top: 0; right: 50%; width: 50%; height: 28px; border-top: 3px solid var(--line); }
+.tree li::after { right: auto; left: 50%; border-left: 3px solid var(--line); }
+.tree li:only-child::after, .tree li:only-child::before { display: none; }
+.tree li:only-child { padding-top: 0; }
+.tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+.tree li:last-child::before { border-right: 3px solid var(--line); border-radius: 0 10px 0 0; }
+.tree li:first-child::after { border-radius: 10px 0 0 0; }
+.tree ul ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 28px; border-left: 3px solid var(--line); }
+.couple { display: inline-flex; align-items: stretch; position: relative; }
+.couple .link { align-self: center; width: 20px; height: 3px; background: #ff5fa2; border-radius: 2px; }
+.card {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 5px;
+  width: 138px; padding: 16px 12px 13px; background: #fff;
+  border: 0; border-radius: 20px; box-shadow: var(--shadow); cursor: pointer; position: relative;
+  transition: transform .12s, box-shadow .12s;
+}
+.card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 20px 20px 0 0; background: linear-gradient(90deg, #ff5fa2, #7c3aed); }
+.card.male::after { background: linear-gradient(90deg, #2bb7ff, #4f7bff); }
+.card.female::after { background: linear-gradient(90deg, #ff5fa2, #ff8fc7); }
+.card.other::after { background: linear-gradient(90deg, #a06bff, #7c3aed); }
+.card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 30px rgba(80,40,160,0.28); }
+.card.match { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card.dim { opacity: 0.4; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 27px; background: linear-gradient(135deg,#ffe5f1,#e7e9ff); overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.card .name { font-weight: 700; font-size: 15px; line-height: 1.15; }
+.card .dates { font-size: 11px; color: var(--muted); }
+.card .note { font-size: 11px; color: var(--muted); font-style: italic; }
+.card .add-child { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--accent); opacity: 0; transition: opacity .12s; }
+.card:hover .add-child { opacity: 1; }
+.empty-state { text-align: center; color: var(--muted); margin-top: 60px; }
+.hint { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 30px; }
+.dialog { border: 0; border-radius: 22px; background: #fff; color: var(--ink); padding: 0; width: min(440px, 92vw); box-shadow: var(--shadow); }
+.dialog::backdrop { background: rgba(80,40,160,0.3); backdrop-filter: blur(2px); }
+.dialog form { padding: 22px 24px 18px; }
+.dialog h2 { margin: 0 0 14px; font-size: 19px; color: var(--accent); }
+.dialog label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.dialog .row { display: flex; gap: 10px; }
+.dialog .row label { flex: 1; }
+.dialog-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.dialog-actions .spacer { flex: 1; }
 
-<style>
-/* ----------------- GLOBAL ----------------- */
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin:0; padding:0; background:#f0f2f5; text-align:center; }
+/* ---- feature controls (shared) ---- */
+.count {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(127,127,127,0.18);
+  color: inherit;
+}
+.zoom { display: inline-flex; gap: 4px; align-items: center; }
+.zoom .btn { padding: 8px 10px; min-width: 38px; }
+#zoomResetBtn { min-width: 54px; }
+.photo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.photo-preview {
+  width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; font-size: 20px;
+  background: rgba(127,127,127,0.15); flex: 0 0 auto;
+}
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ---------- HEADER ---------- */
-header { background-color: #2c3e50; padding:10px 15px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 6px rgba(0,0,0,0.1); position:sticky; top:0; z-index:1000; }
-.site-title { font-family:'Poppins',sans-serif; font-size:20px; font-weight:800; margin:0; background:linear-gradient(to right,#4ade80,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-.admin-btn { background:#e74c3c; color:white; border:none; padding:6px 14px; border-radius:20px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:12px; text-decoration:none; transition:0.3s; }
+@media print {
+  .topbar, .hint, .add-child { display: none !important; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; }
+  .tree { transform: none !important; }
+  .card { box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 
-/* ---------- NAVIGATION ---------- */
-.shajra-navbar { background:#34495e; padding:0; display:flex; justify-content:space-around; align-items:center; height:25px; }
-.shajra-nav-btn { background:none; border:none; color:#bdc3c7; display:flex; align-items:center; text-decoration:none; font-size:11px; cursor:pointer; padding:0 10px; height:100%; transition:all 0.2s; }
-.shajra-nav-btn i { font-size:12px; margin-right:4px; color:#bdc3c7; }
-.shajra-nav-btn:hover { background-color:#496075; color:white; } 
-.shajra-nav-btn:hover i { color:white; }
-
-.shajra-dropdown { position:relative; }
-.shajra-dropdown-menu { display:none; position:absolute; right:0; top:25px; background:#fff; min-width:160px; box-shadow:0px 10px 25px rgba(0,0,0,0.15); z-index:100; border-radius:8px; border:1px solid #f0f0f0; overflow:hidden; }
-.shajra-dropdown-menu a { color:#333; padding:10px 16px; text-decoration:none; display:flex; align-items:center; gap:10px; font-size:13px; font-weight:500; border-bottom:1px solid #f9f9f9; text-align:left; transition:background 0.2s; }
-.shajra-dropdown-menu a:last-child { border-bottom:none; }
-.shajra-dropdown-menu a:hover { background-color:#f0f7ff; color:#2196f3; }
-.shajra-dropdown-menu i { width:18px; text-align:center; color:#7f8c8d; }
-.show { display:block; }
-
-/* ---------- MODALS ---------- */
-.shajra-modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; justify-content:center; align-items:center; backdrop-filter:blur(2px); }
-.shajra-modal-content { background:white; width:85%; max-width:340px; padding:25px; border-radius:16px; text-align:center; position:relative; max-height:90vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2); }
-.modal-header { font-size:20px; font-weight:700; color:#333; margin-bottom:15px; border-bottom:3px solid #3ecf8e; display:inline-block; padding-bottom:5px; }
-.close-x { position:absolute; top:15px; right:20px; font-size:24px; color:#aaa; cursor:pointer; transition:0.2s; }
-.close-btn-bottom { background:#f1f2f6; border:none; padding:12px 0; width:100%; border-radius:10px; font-weight:bold; color:#555; cursor:pointer; margin-top:10px; }
-
-/* ---------- ABOUT ---------- */
-.about-urdu-text { font-family:'Noto Nastaliq Urdu', serif; font-size:15px; color:#444; margin-bottom:20px; line-height:1.8; text-align:center; }
-.about-contact-section { margin:15px 0; padding:20px; background:#fff5f5; border-radius:12px; border:1px solid #ffecec; }
-.phone-display { color:#2c3e50; font-size:18px; font-weight:800; margin:5px 0 15px 0; letter-spacing:1px; }
-.contact-whatsapp-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:12px; margin:5px 0; border-radius:10px; text-decoration:none; font-weight:bold; color:white; font-size:14px; background-color:#25D366; transition:0.2s; }
-.features-box { background:#f0f8ff; border-left:4px solid #2196f3; padding:15px; border-radius:8px; text-align:left; font-size:13px; color:#333; margin:15px 0; }
-.features-box ul { padding-left:20px; margin:5px 0; }
-
-/* ---------- ANALYTICS ---------- */
-.analytics-stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
-.analytics-stat-card { background:#f8f9fa; padding:15px; border-radius:12px; border:1px solid #eee; }
-.stat-number { font-size:24px; font-weight:800; color:#2c3e50; display:block; }
-.stat-urdu { font-family:'Noto Nastaliq Urdu', serif; font-size:12px; color:#3ecf8e; display:block; margin-top:4px; }
-.analytics-fun-box { grid-column:span 2; background:#e3f2fd; padding:15px; margin-top:10px; text-align:left; border-radius:12px; }
-.fun-item { font-size:12px; color:#444; margin-bottom:4px; display:flex; justify-content:space-between; border-bottom:1px dashed #bdddf7; padding-bottom:2px; }
-
-/* ---------- FAMILY TREE (ISOLATED) ---------- */
-.tree-wrapper { padding:40px 10px; overflow-x:auto; min-height:400px; display:flex; justify-content:center; align-items:flex-start; background:#fcfcfc; }
-.tree-wrapper .tree ul { padding-top:20px; position:relative; display:flex; justify-content:center; padding-left:0; transition:all 0.5s; }
-.tree-wrapper .tree li { float:left; text-align:center; list-style:none; position:relative; padding:20px 5px 0 5px; transition:all 0.5s; }
-.tree-wrapper .tree li::before, .tree-wrapper .tree li::after { content:""; position:absolute; top:0; right:50%; border-top:1px solid #ccc; width:50%; height:20px; }
-.tree-wrapper .tree li::after { right:auto; left:50%; border-left:1px solid #ccc; border-top:none; }
-.tree-wrapper .tree li:only-child::before, .tree-wrapper .tree li:only-child::after { display:none; }
-
-.tree-wrapper .member-card { border:1px solid #ddd; background:white; padding:10px; border-radius:8px; width:120px; display:inline-block; text-decoration:none; color:#666; font-family:sans-serif; font-size:12px; box-shadow:0 4px 6px rgba(0,0,0,0.05); position:relative; z-index:2; transition:0.3s; }
-.tree-wrapper .member-card img { width:60px; height:60px; border-radius:50%; object-fit:cover; margin-bottom:5px; }
-.tree-wrapper .member-card span { display:block; font-weight:600; }
-.tree-wrapper .node-toggle { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); background:#3b82f6; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:white; font-size:12px; }
-.tree-wrapper .collapsed > ul { display:none; }
-
-</style>
+  </style>
 </head>
 <body>
-
-<header>
-    <div class="site-title" id="mainTitle">Loading...</div>
-    <a href="admin.html" class="admin-btn"><i class="fa-solid fa-lock"></i> Admin</a>
-</header>
-
-<div class="shajra-navbar">
-    <a href="index.html" class="shajra-nav-btn active"><i class="fa-solid fa-house-chimney"></i> Home</a>
-    <button onclick="openAnalytics()" class="shajra-nav-btn"><i class="fa-solid fa-chart-pie"></i> Stats</button>
-    <button onclick="openAbout()" class="shajra-nav-btn"><i class="fa-solid fa-circle-info"></i> About</button>
-    <div class="shajra-dropdown">
-        <button onclick="toggleMenu()" class="shajra-nav-btn"><i class="fa-solid fa-bars-staggered"></i> More</button>
-        <div id="myDropdown" class="shajra-dropdown-menu">
-            <a href="#"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
-            <a href="#"><i class="fa-solid fa-users-line"></i> All Members</a>
-            <a href="#"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
-            <a onclick="openAbout()"><i class="fa-solid fa-headset"></i> Contact Us</a>
-        </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">🌳</span>
+      <h1>Our Family Tree</h1>
     </div>
-</div>
-
-<div class="tree-wrapper">
-    <div class="tree" id="visualTree">
-        <div style="color:#999;margin-top:50px;"><i class="fa-solid fa-spinner fa-spin"></i> Tree Load Ho Raha Hai...</div>
+    <div class="actions">
+      <input id="search" type="search" placeholder="Search a member…" autocomplete="off" />
+      <span class="count" id="memberCount" title="Total members">0</span>
+      <button id="addRootBtn" class="btn btn-primary">+ Add member</button>
+      <div class="zoom">
+        <button id="zoomOutBtn" class="btn btn-ghost" title="Zoom out">−</button>
+        <button id="zoomResetBtn" class="btn btn-ghost" title="Reset zoom">100%</button>
+        <button id="zoomInBtn" class="btn btn-ghost" title="Zoom in">+</button>
+      </div>
+      <button id="exportBtn" class="btn btn-ghost" title="Download a backup (JSON)">Export</button>
+      <button id="importBtn" class="btn btn-ghost" title="Load from a backup file">Import</button>
+      <button id="printBtn" class="btn btn-ghost" title="Print or save as PDF">Print</button>
+      <button id="resetBtn" class="btn btn-ghost" title="Restore the sample family">Reset</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden />
     </div>
-</div>
+  </header>
 
-<!-- ANALYTICS MODAL -->
-<div id="analyticsModal" class="shajra-modal-overlay">
-    <div class="shajra-modal-content">
-        <span class="close-x" onclick="closeAnalytics()">&times;</span>
-        <div class="modal-header"><i class="fa-solid fa-chart-simple"></i> Analytics</div>
-        <div class="analytics-stats-grid">
-            <div class="analytics-stat-card" style="grid-column: span 2;">
-                <span class="stat-number" id="statTotal">0</span><span class="stat-urdu">کل افراد</span>
-            </div>
-            <div class="analytics-stat-card"><span class="stat-number" id="statMale">--</span><span style="font-size:10px; color:#777;">Male/Female</span></div>
-            <div class="analytics-stat-card"><span class="stat-number" id="statAlive">--</span><span style="font-size:10px; color:#777;">Alive/Dec</span></div>
-        </div>
-        
-        <div class="analytics-fun-box">
-            <div style="font-weight:bold; font-size:13px; margin-bottom:8px; color:#1565c0;">Dilchasp Maloomat</div>
-            <div class="fun-item">Sabse Buzurg <span id="statOldest">--</span></div>
-            <div class="fun-item">Sabse Chota <span id="statYoungest">--</span></div>
-            <div class="fun-item" style="border:none;">Zyada Naam <span id="statCommonName">Loading...</span></div>
-        </div>
-        <button onclick="closeAnalytics()" class="close-btn-bottom">Close</button>
+  <main>
+    <div id="treeWrap" class="tree-wrap">
+      <div id="tree" class="tree"></div>
     </div>
-</div>
+    <p id="emptyState" class="empty-state" hidden>
+      No members yet. Click <strong>+ Add member</strong> to start your tree.
+    </p>
+  </main>
 
-<!-- ABOUT MODAL -->
-<div id="aboutModal" class="shajra-modal-overlay">
-    <div class="shajra-modal-content">
-        <span class="close-x" onclick="closeAbout()">&times;</span>
-        <div class="modal-header"><i class="fa-solid fa-address-card"></i> About</div>
-        <div class="about-urdu-text" id="dynamicUrduText">Loading...</div>
-        <div class="about-contact-section">
-            <div style="color:#d90429; font-weight:700; font-size:18px; margin-bottom:10px; font-family:'Noto Nastaliq Urdu',serif; text-align:center;">
-                <i class="fa-solid fa-headset"></i> رابطہ کریں
-            </div>
-            <p style="font-size:13px; color:#555; text-align:center;" id="dynamicAboutText">Loading...</p>
-            <div class="phone-display" id="dynamicPhone">...</div>
-            <a id="dynamicWhatsapp" href="#" class="contact-whatsapp-btn"><i class="fa-brands fa-whatsapp"></i> WhatsApp Chat</a>
-        </div>
-        <div class="features-box">
-            <strong>App Features:</strong>
-            <ul id="featuresList"></ul>
-        </div>
-        <button class="close-btn-bottom" onclick="closeAbout()">Close</button>
-    </div>
-</div>
+  <div class="hint">Tip: click any card to edit. Changes are saved automatically in this browser.</div>
 
-<script>
-const supabaseUrl = 'https://ojphjodmpyblyfyinacb.supabase.co';
-const k1 = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qcGhqb2RtcHlibHlmeWluYWN";
-const k2 = "iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ0MTUwNTAsImV4cCI6MjA3OTk5MTA1MH0";
-const k3 = ".mwKu_g5_OT_89KcAeeSsY8IMlnakV2nQVtKRhWWTcDw";
-const _supabase = supabase.createClient(supabaseUrl, k1+k2+k3);
+  <!-- Edit / add dialog -->
+  <dialog id="editDialog" class="dialog">
+    <form id="editForm" method="dialog">
+      <h2 id="dialogTitle">Add member</h2>
 
-function toggleMenu(){ document.getElementById("myDropdown").classList.toggle("show"); }
-window.onclick = e => { if(!e.target.matches('.shajra-nav-btn') && !e.target.closest('.shajra-nav-btn')) { document.getElementById("myDropdown").classList.remove('show'); } }
-function openAbout(){ document.getElementById("aboutModal").style.display="flex"; document.getElementById("myDropdown").classList.remove('show'); }
-function closeAbout(){ document.getElementById("aboutModal").style.display="none"; }
-function openAnalytics(){ document.getElementById("analyticsModal").style.display="flex"; calcStats(); }
-function closeAnalytics(){ document.getElementById("analyticsModal").style.display="none"; }
+      <label>Name
+        <input name="name" required maxlength="60" placeholder="e.g. Ammi" />
+      </label>
 
-async function loadVisualTree() {
-    const { data } = await _supabase.from('family_data').select('*');
-    const container = document.getElementById('visualTree');
-    if(!data || data.length===0){ container.innerHTML="Empty"; return; }
+      <div class="row">
+        <label>Gender
+          <select name="gender">
+            <option value="m">Male</option>
+            <option value="f">Female</option>
+            <option value="x">Other</option>
+          </select>
+        </label>
+        <label>Born
+          <input name="born" maxlength="20" placeholder="e.g. 1972" />
+        </label>
+        <label>Died
+          <input name="died" maxlength="20" placeholder="optional" />
+        </label>
+      </div>
 
-    const map = {}; data.forEach(m=>map[m.id]={...m,children:[]});
-    const roots = []; data.forEach(m=>{ if(m.parent_id && map[m.parent_id]) map[m.parent_id].children.push(map[m.id]); else roots.push(map[m.id]); });
+      <label>Photo
+        <input name="photo" maxlength="600000" placeholder="emoji, image URL, or upload below" />
+      </label>
+      <div class="photo-row">
+        <button type="button" id="uploadPhotoBtn" class="btn btn-ghost">Upload photo…</button>
+        <span id="photoPreview" class="photo-preview"></span>
+        <input id="photoFile" type="file" accept="image/*" hidden />
+      </div>
 
-    function createTreeHtml(member){
-        let html=`<li><div class="member-card"><img src="${member.image_url}" alt="img"><span>${member.full_name}</span>${member.children.length>0?`<div class="node-toggle" onclick="toggleNode(this)"><i class="fa-solid fa-minus"></i></div>`:""}</div>`;
-        if(member.children.length>0){ html+="<ul>"; member.children.forEach(c=>html+=createTreeHtml(c)); html+="</ul>"; }
-        html+="</li>"; return html;
+      <label>Partner / spouse
+        <select name="spouse"></select>
+      </label>
+
+      <label>Note
+        <input name="note" maxlength="120" placeholder="optional" />
+      </label>
+
+      <label id="parentField">Child of
+        <select name="parent"></select>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" id="deleteBtn" class="btn btn-danger" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+// Default sample family. Each person:
+//   id      unique string
+//   name    display name
+//   gender  "m" | "f" | "x"
+//   born    optional string (year or date)
+//   died    optional string
+//   photo   optional image URL / emoji
+//   note    optional short note
+//   parent  id of the blood-line parent this person descends from (null for roots)
+//   spouse  id of the partner attached to this person (optional)
+//
+// Children are linked via `parent` to the blood-line parent only. A spouse is
+// attached with `spouse`; their shared children still point to the blood parent.
+window.DEFAULT_FAMILY = [
+  { id: "g1",  name: "Dada Ji",      gender: "m", born: "1940", died: "2015", parent: null, spouse: "g2", note: "Family elder" },
+  { id: "g2",  name: "Dadi Ji",      gender: "f", born: "1945", parent: null },
+
+  { id: "f1",  name: "Abbu",         gender: "m", born: "1968", parent: "g1", spouse: "f2" },
+  { id: "f2",  name: "Ammi",         gender: "f", born: "1972", parent: null },
+  { id: "f3",  name: "Chacha",       gender: "m", born: "1971", parent: "g1", spouse: "f4" },
+  { id: "f4",  name: "Chachi",       gender: "f", born: "1975", parent: null },
+  { id: "f5",  name: "Phupho",       gender: "f", born: "1974", parent: "g1" },
+
+  { id: "c1",  name: "Sulman",       gender: "m", born: "1996", parent: "f1", note: "That's me" },
+  { id: "c2",  name: "Bhai",         gender: "m", born: "1999", parent: "f1" },
+  { id: "c3",  name: "Behan",        gender: "f", born: "2002", parent: "f1" },
+  { id: "c4",  name: "Cousin Ali",   gender: "m", born: "2001", parent: "f3" },
+  { id: "c5",  name: "Cousin Sara",  gender: "f", born: "2004", parent: "f3" }
+];
+
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "familyTree.v1";
+  const ZOOM_KEY = "familyTree.zoom";
+
+  /** @type {Array<Object>} */
+  let people = load();
+
+  // ---------- persistence ----------
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.warn("Could not read saved tree, falling back to default.", e);
     }
+    return clone(window.DEFAULT_FAMILY || []);
+  }
 
-    let treeHtml="<ul>"; roots.forEach(r=>treeHtml+=createTreeHtml(r)); treeHtml+="</ul>";
-    container.innerHTML=treeHtml;
-}
-
-window.toggleNode=function(btn){ const li=btn.closest('li'); li.classList.toggle('collapsed'); const icon=btn.querySelector('i'); if(li.classList.contains('collapsed')){ icon.classList.replace('fa-minus','fa-plus'); } else { icon.classList.replace('fa-plus','fa-minus'); } }
-
-async function calcStats() {
-    const { data } = await _supabase.from('family_data').select('*');
-    if(data){
-        document.getElementById('statTotal').innerText=data.length;
-        const counts={}; data.forEach(m=>{ if(m.full_name){ const f=m.full_name.trim().split(' ')[0]; counts[f]=(counts[f]||0)+1;}});
-        let maxN="-",maxC=0; for(const[n,c] of Object.entries(counts)){ if(c>maxC){ maxC=c; maxN=n; } }
-        document.getElementById('statCommonName').innerText=`${maxN} (${maxC})`;
-        let m=0,f=0,a=0,d=0,hasD=false; data.forEach(x=>{ if(x.gender){ hasD=true; if(x.gender.toLowerCase().startsWith('m')) m++; else f++; } if(x.is_alive!==undefined){ hasD=true; if(x.is_alive) a++; else d++; }});
-        if(hasD){ document.getElementById('statMale').innerText=`${m} / ${f}`; document.getElementById('statAlive').innerText=`${a} / ${d}`; }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+    } catch (e) {
+      console.warn("Could not save tree.", e);
     }
-}
+  }
 
-async function loadSiteSettings() {
-    const { data } = await _supabase.from('site_config').select('*').limit(1);
-    if(data?.[0]){
-        document.getElementById('mainTitle').innerText=data[0].site_name;
-        document.getElementById('dynamicUrduText').innerText=data[0].about_urdu;
-        document.getElementById('dynamicAboutText').innerText=data[0].contact_desc;
-        document.getElementById('dynamicPhone').innerText=data[0].phone;
-        document.getElementById('featuresList').innerHTML=(data[0].features||"").split(',').map(f=>`<li>${f}</li>`).join('');
+  function clone(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function uid() {
+    return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function byId(id) {
+    return people.find((p) => p.id === id) || null;
+  }
+
+  // A person is a "spouse" of someone if another person lists them via `spouse`.
+  function spouseOwners() {
+    const set = new Set();
+    people.forEach((p) => { if (p.spouse) set.add(p.spouse); });
+    return set;
+  }
+
+  // Blood-line roots: no parent and not attached as someone's spouse.
+  function roots() {
+    const spouses = spouseOwners();
+    return people.filter((p) => !p.parent && !spouses.has(p.id));
+  }
+
+  function childrenOf(id) {
+    return people.filter((p) => p.parent === id);
+  }
+
+  // ---------- rendering ----------
+  const treeEl = document.getElementById("tree");
+  const emptyState = document.getElementById("emptyState");
+
+  function genderClass(g) {
+    return g === "f" ? "female" : g === "x" ? "other" : "male";
+  }
+
+  function defaultEmoji(g) {
+    return g === "f" ? "👩" : g === "x" ? "🧑" : "👨";
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function isImageSrc(s) {
+    return /^(https?:)?\/\//.test(s) || /^data:image\//.test(s);
+  }
+
+  function avatarHtml(p) {
+    const photo = (p.photo || "").trim();
+    if (photo && isImageSrc(photo)) {
+      return `<img src="${escapeHtml(photo)}" alt="${escapeHtml(p.name)}" />`;
     }
-}
+    return escapeHtml(photo || defaultEmoji(p.gender));
+  }
 
-loadSiteSettings();
-loadVisualTree();
-</script>
+  function datesText(p) {
+    if (!p.born && !p.died) return "";
+    return `${escapeHtml(p.born || "?")}${p.died ? " – " + escapeHtml(p.died) : ""}`;
+  }
+
+  function cardHtml(p) {
+    const dates = datesText(p);
+    return (
+      `<div class="card ${genderClass(p.gender)}" data-id="${p.id}" tabindex="0" role="button">` +
+        `<div class="avatar">${avatarHtml(p)}</div>` +
+        `<div class="name">${escapeHtml(p.name)}</div>` +
+        (dates ? `<div class="dates">${dates}</div>` : "") +
+        (p.note ? `<div class="note">${escapeHtml(p.note)}</div>` : "") +
+        `<div class="add-child">+ add child</div>` +
+      `</div>`
+    );
+  }
+
+  // Render a person, their spouse, and recurse into children.
+  // `seen` guards against accidental cycles in parent pointers.
+  function nodeHtml(p, seen) {
+    if (seen.has(p.id)) return "";
+    seen.add(p.id);
+    const sp = p.spouse ? byId(p.spouse) : null;
+    const couple =
+      `<div class="couple">` +
+        cardHtml(p) +
+        (sp ? `<div class="link"></div>` + cardHtml(sp) : "") +
+      `</div>`;
+
+    const kids = childrenOf(p.id);
+    let childrenHtml = "";
+    if (kids.length) {
+      childrenHtml = `<ul>${kids.map((k) => `<li>${nodeHtml(k, seen)}</li>`).join("")}</ul>`;
+    }
+    return couple + childrenHtml;
+  }
+
+  function render() {
+    document.getElementById("memberCount").textContent = String(people.length);
+    if (!people.length) {
+      treeEl.innerHTML = "";
+      emptyState.hidden = false;
+      return;
+    }
+    emptyState.hidden = true;
+    const seen = new Set();
+    treeEl.innerHTML =
+      `<ul>${roots().map((r) => `<li>${nodeHtml(r, seen)}</li>`).join("")}</ul>`;
+    applySearch();
+  }
+
+  // ---------- editing ----------
+  const dialog = document.getElementById("editDialog");
+  const form = document.getElementById("editForm");
+  const dialogTitle = document.getElementById("dialogTitle");
+  const parentSelect = form.elements.parent;
+  const parentField = document.getElementById("parentField");
+  const deleteBtn = document.getElementById("deleteBtn");
+
+  const spouseSelect = form.elements.spouse;
+  const photoInput = form.elements.photo;
+  const photoPreview = document.getElementById("photoPreview");
+
+  let editingId = null;       // id being edited, or null when adding
+  let presetParent = null;    // parent id when adding a child
+
+  function populateParentOptions(excludeId) {
+    const opts = ['<option value="">— Top of tree (no parent) —</option>'];
+    people.forEach((p) => {
+      if (p.id === excludeId) return;
+      opts.push(`<option value="${p.id}">${escapeHtml(p.name)}</option>`);
+    });
+    parentSelect.innerHTML = opts.join("");
+  }
+
+  function populateSpouseOptions(excludeId) {
+    const opts = ['<option value="">— None —</option>'];
+    people.forEach((p) => {
+      if (p.id === excludeId) return;
+      opts.push(`<option value="${p.id}">${escapeHtml(p.name)}</option>`);
+    });
+    spouseSelect.innerHTML = opts.join("");
+  }
+
+  function renderPhotoPreview() {
+    const v = (photoInput.value || "").trim();
+    if (v && isImageSrc(v)) {
+      photoPreview.innerHTML = `<img src="${escapeHtml(v)}" alt="preview" />`;
+    } else {
+      photoPreview.textContent = v || "";
+    }
+  }
+
+  function openAdd(parentId) {
+    editingId = null;
+    presetParent = parentId || null;
+    dialogTitle.textContent = parentId ? "Add child" : "Add member";
+    form.reset();
+    populateParentOptions(null);
+    populateSpouseOptions(null);
+    parentSelect.value = parentId || "";
+    renderPhotoPreview();
+    parentField.hidden = false;
+    deleteBtn.hidden = true;
+    dialog.showModal();
+    form.elements.name.focus();
+  }
+
+  function openEdit(id) {
+    const p = byId(id);
+    if (!p) return;
+    editingId = id;
+    presetParent = null;
+    dialogTitle.textContent = "Edit member";
+    form.reset();
+    form.elements.name.value = p.name || "";
+    form.elements.gender.value = p.gender || "m";
+    form.elements.born.value = p.born || "";
+    form.elements.died.value = p.died || "";
+    form.elements.photo.value = p.photo || "";
+    form.elements.note.value = p.note || "";
+    populateParentOptions(id);
+    populateSpouseOptions(id);
+    parentSelect.value = p.parent || "";
+    spouseSelect.value = p.spouse || "";
+    renderPhotoPreview();
+    parentField.hidden = false;
+    deleteBtn.hidden = false;
+    dialog.showModal();
+    form.elements.name.focus();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = {
+      name: (form.elements.name.value || "").trim(),
+      gender: form.elements.gender.value,
+      born: (form.elements.born.value || "").trim(),
+      died: (form.elements.died.value || "").trim(),
+      photo: (form.elements.photo.value || "").trim(),
+      note: (form.elements.note.value || "").trim(),
+      parent: form.elements.parent.value || null,
+      spouse: form.elements.spouse.value || null
+    };
+    if (!data.name) return;
+
+    if (editingId) {
+      const p = byId(editingId);
+      if (data.spouse === p.id) data.spouse = null;
+      Object.assign(p, data);
+    } else {
+      data.id = uid();
+      people.push(data);
+    }
+    // Keep partner links one-directional to avoid a person being attached twice.
+    if (data.spouse) {
+      const partner = byId(data.spouse);
+      const selfId = editingId || data.id;
+      if (partner && partner.spouse === selfId) partner.spouse = null;
+    }
+    save();
+    render();
+    dialog.close();
+  });
+
+  deleteBtn.addEventListener("click", function () {
+    if (!editingId) return;
+    const p = byId(editingId);
+    if (!p) return;
+    const kids = childrenOf(editingId);
+    const msg = kids.length
+      ? `Delete "${p.name}"? Their ${kids.length} child(ren) will move up to the top of the tree.`
+      : `Delete "${p.name}"?`;
+    if (!confirm(msg)) return;
+
+    people.forEach((x) => {
+      if (x.parent === editingId) x.parent = null;
+      if (x.spouse === editingId) x.spouse = null;
+    });
+    people = people.filter((x) => x.id !== editingId);
+    save();
+    render();
+    dialog.close();
+  });
+
+  document.getElementById("cancelBtn").addEventListener("click", () => dialog.close());
+
+  // ---------- photo upload ----------
+  const photoFile = document.getElementById("photoFile");
+  document.getElementById("uploadPhotoBtn").addEventListener("click", () => photoFile.click());
+  photoInput.addEventListener("input", renderPhotoPreview);
+  photoFile.addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 240;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        photoInput.value = canvas.toDataURL("image/jpeg", 0.85);
+        renderPhotoPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    this.value = "";
+  });
+
+  // Click / keyboard on a card
+  treeEl.addEventListener("click", function (e) {
+    const addChild = e.target.closest(".add-child");
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const id = card.getAttribute("data-id");
+    if (addChild) openAdd(id);
+    else openEdit(id);
+  });
+  treeEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".card");
+    if (!card) return;
+    e.preventDefault();
+    openEdit(card.getAttribute("data-id"));
+  });
+
+  // ---------- toolbar ----------
+  document.getElementById("addRootBtn").addEventListener("click", () => openAdd(null));
+
+  // Export current tree as a JSON backup file.
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(people, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `family-tree-${stamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Import a tree from a JSON backup file.
+  const importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!Array.isArray(parsed)) throw new Error("File is not a family-tree backup.");
+        const cleaned = parsed
+          .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
+          .map((p) => ({
+            id: p.id, name: p.name,
+            gender: p.gender || "m",
+            born: p.born || "", died: p.died || "",
+            photo: p.photo || "", note: p.note || "",
+            parent: p.parent || null, spouse: p.spouse || null
+          }));
+        if (!cleaned.length) throw new Error("No valid members found.");
+        people = cleaned;
+        save();
+        render();
+      } catch (err) {
+        alert("Could not import this file: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+    this.value = "";
+  });
+
+  // Print / save as PDF.
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // ---------- zoom ----------
+  let zoom = parseFloat(localStorage.getItem(ZOOM_KEY)) || 1;
+  const zoomResetBtn = document.getElementById("zoomResetBtn");
+  function applyZoom() {
+    zoom = Math.min(1.6, Math.max(0.4, zoom));
+    treeEl.style.transform = `scale(${zoom})`;
+    treeEl.style.transformOrigin = "top center";
+    zoomResetBtn.textContent = Math.round(zoom * 100) + "%";
+    localStorage.setItem(ZOOM_KEY, String(zoom));
+  }
+  document.getElementById("zoomInBtn").addEventListener("click", () => { zoom += 0.1; applyZoom(); });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => { zoom -= 0.1; applyZoom(); });
+  zoomResetBtn.addEventListener("click", () => { zoom = 1; applyZoom(); });
+  applyZoom();
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!confirm("Restore the sample family? This replaces your current tree.")) return;
+    people = clone(window.DEFAULT_FAMILY || []);
+    save();
+    render();
+  });
+
+  // ---------- search ----------
+  const searchInput = document.getElementById("search");
+  function applySearch() {
+    const q = (searchInput.value || "").trim().toLowerCase();
+    const cards = treeEl.querySelectorAll(".card");
+    cards.forEach((c) => {
+      c.classList.remove("match", "dim");
+      if (!q) return;
+      const p = byId(c.getAttribute("data-id"));
+      const hit = p && p.name.toLowerCase().includes(q);
+      c.classList.add(hit ? "match" : "dim");
+    });
+  }
+  searchInput.addEventListener("input", applySearch);
+
+  // ---------- go ----------
+  render();
+})();
+
+  </script>
 </body>
 </html>
