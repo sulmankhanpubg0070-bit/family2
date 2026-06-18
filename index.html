@@ -275,6 +275,7 @@ window.DEFAULT_FAMILY = [
       localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
     } catch (e) {
       console.warn("Could not save tree.", e);
+      alert("Could not save your changes — the browser's storage is full. Try using smaller photos, or use Export to back up your tree.");
     }
   }
 
@@ -358,9 +359,15 @@ window.DEFAULT_FAMILY = [
   // Render a person, their spouse, and recurse into children.
   // `seen` guards against accidental cycles in parent pointers.
   function nodeHtml(p, seen) {
-    if (seen.has(p.id)) return "";
+    if (seen.has(p.id)) {
+      console.warn(`Skipping "${p.name}" (${p.id}): already shown — likely a parent/spouse cycle.`);
+      return "";
+    }
     seen.add(p.id);
     const sp = p.spouse ? byId(p.spouse) : null;
+    // A spouse is drawn as a leaf card here; mark them seen so they can't also
+    // surface as a separate child node elsewhere in the tree.
+    if (sp) seen.add(sp.id);
     const couple =
       `<div class="couple">` +
         cardHtml(p) +
@@ -492,10 +499,14 @@ window.DEFAULT_FAMILY = [
       data.id = uid();
       people.push(data);
     }
-    // Keep partner links one-directional to avoid a person being attached twice.
+    // Keep partner links one-directional and exclusive: only one person may be
+    // attached to a given partner, and a partner can't point back at us.
     if (data.spouse) {
-      const partner = byId(data.spouse);
       const selfId = editingId || data.id;
+      people.forEach((x) => {
+        if (x.id !== selfId && x.spouse === data.spouse) x.spouse = null;
+      });
+      const partner = byId(data.spouse);
       if (partner && partner.spouse === selfId) partner.spouse = null;
     }
     save();
@@ -558,8 +569,14 @@ window.DEFAULT_FAMILY = [
     const card = e.target.closest(".card");
     if (!card) return;
     const id = card.getAttribute("data-id");
-    if (addChild) openAdd(id);
-    else openEdit(id);
+    if (addChild) {
+      // A spouse card shares the blood-line partner's children, so attach the
+      // new child to that partner — otherwise it would be invisible in the tree.
+      const owner = people.find((x) => x.spouse === id);
+      openAdd(owner ? owner.id : id);
+    } else {
+      openEdit(id);
+    }
   });
   treeEl.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
